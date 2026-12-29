@@ -2086,21 +2086,42 @@
       setStatus('load-status', 'Berhasil memuat data dari ' + sourceLabel + '.', 'ok');
     }
 
-    async function loadFromServer() {
-      try {
-        setStatus('load-status', 'Memuat ../index.html ...', 'info');
-        const res = await fetch('../index.html', { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        parseTemplate(text, '../index.html');
-      } catch (err) {
-        setStatus(
-          'load-status',
-          'Tidak bisa memuat otomatis dari ../index.html, ulangi beberapa saat lagi.',
-          'err'
-        );
-      }
-    }
+async function loadFromServer() {
+  // Ganti sesuai data repositori GitHub kamu
+  const owner = 'farisasyarie';
+  const repo = 'profile';
+  const path = '../index.html'; // Lokasi file di dalam repo (misal: 'folder/index.html' atau 'index.html')
+  const branch = 'main';     // Biasanya 'main' atau 'master'
+
+  const apiUrl = `https://github.com{owner}/${repo}/contents/${path}?ref=${branch}`;
+
+  try {
+    setStatus('load-status', 'Memuat dari GitHub...', 'info');
+    
+    const res = await fetch(apiUrl, {
+      headers: {
+        // Header ini memaksa GitHub API mengirimkan isi mentah file (raw text) langsung
+        'Accept': 'application/vnd.github.v3.raw'
+      },
+      cache: 'no-store'
+    });
+
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    
+    const text = await res.text();
+    parseTemplate(text, 'GitHub Repository');
+    setStatus('load-status', 'Berhasil memuat template terbaru!', 'ok');
+    
+  } catch (err) {
+    console.error(err);
+    setStatus(
+      'load-status',
+      `Gagal memuat dari GitHub (${err.message}). Coba lagi nanti.`,
+      'err'
+    );
+  }
+}
+
 
     document.getElementById('file-input').addEventListener('change', (e) => {
       const file = e.target.files[0];
