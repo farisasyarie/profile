@@ -2087,40 +2087,33 @@
     }
 
 async function loadFromServer() {
-  // Ganti sesuai data repositori GitHub kamu
-  const owner = 'farisasyarie';
-  const repo = 'profile';
-  const path = '../index.html'; // Lokasi file di dalam repo (misal: 'folder/index.html' atau 'index.html')
-  const branch = 'main';     // Biasanya 'main' atau 'master'
+  // Daftar kemungkinan lokasi file index.html
+  const paths = ['../index.html', './index.html', '/index.html'];
+  
+  setStatus('load-status', 'Memuat index.html ...', 'info');
 
-  const apiUrl = `https://github.com{owner}/${repo}/contents/${path}?ref=${branch}`;
-
-  try {
-    setStatus('load-status', 'Memuat dari GitHub...', 'info');
-    
-    const res = await fetch(apiUrl, {
-      headers: {
-        // Header ini memaksa GitHub API mengirimkan isi mentah file (raw text) langsung
-        'Accept': 'application/vnd.github.v3.raw'
-      },
-      cache: 'no-store'
-    });
-
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    
-    const text = await res.text();
-    parseTemplate(text, 'GitHub Repository');
-    setStatus('load-status', 'Berhasil memuat template terbaru!', 'ok');
-    
-  } catch (err) {
-    console.error(err);
-    setStatus(
-      'load-status',
-      `Gagal memuat dari GitHub (${err.message}). Coba lagi nanti.`,
-      'err'
-    );
+  for (const path of paths) {
+    try {
+      // Tambahkan timestamp (?t=...) sebagai pengganti cache: 'no-store' yang kadang bermasalah di beberapa server
+      const res = await fetch(`${path}?t=${Date.now()}`);
+      if (res.ok) {
+        const text = await res.text();
+        parseTemplate(text, path);
+        return; // Berhenti jika sudah berhasil
+      }
+    } catch (e) {
+      console.warn(`Gagal memuat dari ${path}`, e);
+    }
   }
+
+  // Jika semua path gagal
+  setStatus(
+    'load-status',
+    'Tidak bisa memuat otomatis dari index.html. Pastikan file tersedia di server.',
+    'err'
+  );
 }
+
 
 
     document.getElementById('file-input').addEventListener('change', (e) => {
