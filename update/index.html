@@ -206,7 +206,6 @@
     .color-input-pixel::-webkit-color-swatch-wrapper { padding: 0; }
     .color-input-pixel::-webkit-color-swatch { border: none; }
 
-
     * { box-sizing: border-box; }
 
     body {
@@ -382,7 +381,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-
     /* Modal Pop-up Tambah Data */
     .editor-modal-backdrop {
       position: fixed;
@@ -415,7 +413,6 @@
       from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
 
     .status-box {
       display: none;
@@ -526,11 +523,11 @@
         <h1 class="text-lg sm:text-xl font-bold text-main">Sumber File index.html</h1>
       </div>
       <p class="text-sm text-muted mb-4">
-        Halaman ini otomatis membaca <code class="font-mono text-xs px-1.5 py-0.5 surface-sec border border-subtle">../index.html</code>
+        Halaman ini otomatis membaca <code class="font-mono text-xs px-1.5 py-0.5 surface-sec border border-subtle">../index.html</code> langsung dari server.
       </p>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <button type="button" onclick="loadFromServer()" class="pixel-btn pixel-btn-sm">Muat Ulang Server</button>
+        <button id="reload-server-btn" type="button" onclick="loadFromServer(true)" class="pixel-btn pixel-btn-sm">Muat Ulang Server</button>
         <button type="button" onclick="previewUpdatedHtml()" class="pixel-btn pixel-btn-sm pixel-btn-taupe">Pratinjau Hasil</button>
         <span id="size-indicator" class="font-pixel text-[10px] text-muted ml-auto"></span>
       </div>
@@ -763,11 +760,10 @@
       </div>
     </section>
 
-
-    <!-- 03. Opsi 2: Update Langsung ke GitHub Pages -->
+    <!-- 03. Update Langsung ke GitHub Pages -->
     <section class="soft-card p-5 sm:p-6">
       <div class="flex items-center gap-3 mb-2">
-        <span class="font-pixel text-[11px] px-2 py-1 border border-pixel surface-sec text-main">03B</span>
+        <span class="font-pixel text-[11px] px-2 py-1 border border-pixel surface-sec text-main">03</span>
         <h2 class="text-lg sm:text-xl font-bold text-main">Update Langsung ke Server (GitHub Pages)</h2>
       </div>
       <p class="text-sm text-muted mb-4">
@@ -1069,242 +1065,223 @@
     const TITLE_TAG_REGEX = /(<title>)([\s\S]*?)(<\/title>)/i;
     const META_DESC_REGEX = /(<meta\b[^>]*\bname=["']description["'][^>]*\bcontent=["'])([\s\S]*?)(["'][^>]*>)/i;
 
+    function cloneData(obj) {
+      if (typeof structuredClone === 'function') return structuredClone(obj);
+      return JSON.parse(JSON.stringify(obj));
+    }
+
     const DEFAULT_DATA = {
-  "brand": "farisasyarie",
-  "name": "Faris Asyarie",
-  "role": "[Peran / Jabatan Anda — isi sesuai situs asli]",
-  "status": "[Status Ketersediaan — Terbuka untuk Kolaborasi]",
-  "avatarUrl": "",
-  "intro": "[Paragraf pengantar singkat — ceritakan fokus utama, pendekatan kerja minimalis, dan jenis karya yang sedang Anda bangun. Gunakan halaman /update untuk mengganti teks ini dengan profil asli Anda.]",
-  "aboutP1": "[Paragraf tentang saya 01 — Jelaskan latar belakang, minat utama dalam desain/pengembangan produk digital, dan nilai yang Anda pegang saat membangun solusi yang bersih dan mudah digunakan.]",
-  "aboutP2": "[Paragraf tentang saya 02 — Ceritakan pengalaman kolaborasi, jenis proyek yang paling Anda nikmati, atau aktivitas eksplorasi terkini yang relevan dengan portfolio.farisasyarie.com.]",
-  "location": "[Kota, Negara]",
-  "focus": "[Bidang Utama]",
-  "expSummary": "[X+ Tahun / Status]",
-  "email": "email@domain.com",
-  "projectsPerPage": 4,
-  "categories": [
-    "Web",
-    "Desain"
-  ],
-  "cvUrl": "",
-  "socials": [
-    {
-      "id": "s1",
-      "platform": "github",
-      "label": "GitHub",
-      "url": "https://github.com/username-placeholder"
-    },
-    {
-      "id": "s2",
-      "platform": "linkedin",
-      "label": "LinkedIn",
-      "url": "https://linkedin.com/in/username-placeholder"
-    },
-    {
-      "id": "s3",
-      "platform": "instagram",
-      "label": "Instagram",
-      "url": "https://instagram.com/username-placeholder"
-    },
-    {
-      "id": "s4",
-      "platform": "website",
-      "label": "Website",
-      "url": "https://portfolio.farisasyarie.com"
-    }
-  ],
-  "projects": [
-    {
-      "id": "p1",
-      "title": "[Judul Proyek 01]",
-      "category": "Web",
-      "year": "2026",
-      "role": "[Peran — misal: Frontend Developer]",
-      "shortDesc": "[Deskripsi singkat 1–2 baris mengenai masalah yang diselesaikan dan hasil utama proyek ini.]",
-      "summary": "[Ringkasan lengkap proyek 01. Jelaskan konteks, tujuan utama, pendekatan desain/teknis, dan bagaimana pengguna akhir merasakan manfaatnya.]",
-      "tech": [
-        "HTML/CSS",
-        "JavaScript",
-        "Tailwind"
+      "brand": "farisasyarie",
+      "name": "Faris Asyarie",
+      "role": "[Peran / Jabatan Anda — isi sesuai situs asli]",
+      "status": "[Status Ketersediaan — Terbuka untuk Kolaborasi]",
+      "avatarUrl": "",
+      "intro": "[Paragraf pengantar singkat — ceritakan fokus utama, pendekatan kerja minimalis, dan jenis karya yang sedang Anda bangun. Gunakan halaman /update untuk mengganti teks ini dengan profil asli Anda.]",
+      "aboutP1": "[Paragraf tentang saya 01 — Jelaskan latar belakang, minat utama dalam desain/pengembangan produk digital, dan nilai yang Anda pegang saat membangun solusi yang bersih dan mudah digunakan.]",
+      "aboutP2": "[Paragraf tentang saya 02 — Ceritakan pengalaman kolaborasi, jenis proyek yang paling Anda nikmati, atau aktivitas eksplorasi terkini yang relevan dengan portfolio.farisasyarie.com.]",
+      "location": "[Kota, Negara]",
+      "focus": "[Bidang Utama]",
+      "expSummary": "[X+ Tahun / Status]",
+      "email": "email@domain.com",
+      "projectsPerPage": 4,
+      "categories": [
+        "Web",
+        "Desain"
       ],
-      "highlights": [
-        "[Highlight 1 — Contoh: Peningkatan kecepatan muat halaman dan kemudahan navigasi.]",
-        "[Highlight 2 — Contoh: Desain responsif penuh untuk mobile dan desktop.]"
+      "cvUrl": "",
+      "socials": [
+        {
+          "id": "s1",
+          "platform": "github",
+          "label": "GitHub",
+          "url": "https://github.com/username-placeholder"
+        },
+        {
+          "id": "s2",
+          "platform": "linkedin",
+          "label": "LinkedIn",
+          "url": "https://linkedin.com/in/username-placeholder"
+        },
+        {
+          "id": "s3",
+          "platform": "instagram",
+          "label": "Instagram",
+          "url": "https://instagram.com/username-placeholder"
+        },
+        {
+          "id": "s4",
+          "platform": "website",
+          "label": "Website",
+          "url": "https://portfolio.farisasyarie.com"
+        }
       ],
-      "imageUrl": "",
-      "gallery": [],
-      "liveUrl": "https://example.com",
-      "repoUrl": "https://github.com",
-      "theme": "blue"
-    },
-    {
-      "id": "p2",
-      "title": "[Judul Proyek 02]",
-      "category": "Desain",
-      "year": "2025",
-      "role": "[Peran — misal: UI/UX Designer]",
-      "shortDesc": "[Deskripsi singkat sistem desain, prototipe antarmuka, atau eksplorasi visual minimalis.]",
-      "summary": "[Ringkasan lengkap proyek 02. Ceritakan proses riset, penyusunan komponen UI, pemilihan tipografi dan palet warna lembut.]",
-      "tech": [
-        "Figma",
-        "Design System",
-        "Prototype"
+      "projects": [
+        {
+          "id": "p1",
+          "title": "[Judul Proyek 01]",
+          "category": "Web",
+          "year": "2026",
+          "role": "[Peran — misal: Frontend Developer]",
+          "shortDesc": "[Deskripsi singkat 1–2 baris mengenai masalah yang diselesaikan dan hasil utama proyek ini.]",
+          "summary": "[Ringkasan lengkap proyek 01. Jelaskan konteks, tujuan utama, pendekatan desain/teknis, dan bagaimana pengguna akhir merasakan manfaatnya.]",
+          "tech": ["HTML/CSS", "JavaScript", "Tailwind"],
+          "highlights": [
+            "[Highlight 1 — Contoh: Peningkatan kecepatan muat halaman dan kemudahan navigasi.]",
+            "[Highlight 2 — Contoh: Desain responsif penuh untuk mobile dan desktop.]"
+          ],
+          "imageUrl": "",
+          "gallery": [],
+          "liveUrl": "https://example.com",
+          "repoUrl": "https://github.com",
+          "theme": "blue"
+        },
+        {
+          "id": "p2",
+          "title": "[Judul Proyek 02]",
+          "category": "Desain",
+          "year": "2025",
+          "role": "[Peran — misal: UI/UX Designer]",
+          "shortDesc": "[Deskripsi singkat sistem desain, prototipe antarmuka, atau eksplorasi visual minimalis.]",
+          "summary": "[Ringkasan lengkap proyek 02. Ceritakan proses riset, penyusunan komponen UI, pemilihan tipografi dan palet warna lembut.]",
+          "tech": ["Figma", "Design System", "Prototype"],
+          "highlights": [
+            "[Highlight 1 — Contoh: Menyusun 40+ komponen modular yang konsisten.]",
+            "[Highlight 2 — Contoh: Meningkatkan keterbacaan dan kontras aksesibilitas.]"
+          ],
+          "imageUrl": "",
+          "gallery": [],
+          "liveUrl": "https://example.com",
+          "repoUrl": "https://github.com",
+          "theme": "sage"
+        },
+        {
+          "id": "p3",
+          "title": "[Judul Proyek 03]",
+          "category": "Web",
+          "year": "2025",
+          "role": "[Peran — misal: Fullstack / Web Builder]",
+          "shortDesc": "[Aplikasi web ringan atau landing page editorial dengan fokus pada performa dan kesederhanaan.]",
+          "summary": "[Ringkasan lengkap proyek 03. Masukkan tantangan teknis yang dihadapi dan solusi sederhana yang berhasil diterapkan.]",
+          "tech": ["React", "TypeScript", "API"],
+          "highlights": [
+            "[Highlight 1 — Contoh: Integrasi alur kerja data yang ringkas dan mudah dirawat.]",
+            "[Highlight 2 — Contoh: Antarmuka bersih tanpa elemen mengganggu.]"
+          ],
+          "imageUrl": "",
+          "gallery": [],
+          "liveUrl": "https://example.com",
+          "repoUrl": "https://github.com",
+          "theme": "taupe"
+        },
+        {
+          "id": "p4",
+          "title": "[Judul Proyek 04]",
+          "category": "Lainnya",
+          "year": "2024",
+          "role": "[Peran — misal: Creative / Eksperimen]",
+          "shortDesc": "[Karya eksperimental, dokumentasi teknis, atau proyek kolaborasi kreatif pilihan.]",
+          "summary": "[Ringkasan lengkap proyek 04. Jelaskan motivasi eksperimen dan pembelajaran utama yang diperoleh selama pengerjaan.]",
+          "tech": ["Eksperimen", "Dokumentasi", "SVG"],
+          "highlights": [
+            "[Highlight 1 — Contoh: Eksplorasi gaya ikonografi pixel ringan berbasis SVG.]",
+            "[Highlight 2 — Contoh: Dokumentasi terbuka untuk memudahkan kolaborasi.]"
+          ],
+          "imageUrl": "",
+          "gallery": [],
+          "liveUrl": "https://example.com",
+          "repoUrl": "https://github.com",
+          "theme": "lavender"
+        },
+        {
+          "id": "p5",
+          "title": "[Judul Proyek 05]",
+          "category": "Desain",
+          "year": "2024",
+          "role": "[Peran — misal: Product Designer]",
+          "shortDesc": "[Studi kasus perancangan ulang antarmuka dashboard dan alur pengguna yang lebih ringkas.]",
+          "summary": "[Ringkasan lengkap proyek 05. Jelaskan temuan utama dari evaluasi kegunaan dan peningkatan pada struktur navigasi.]",
+          "tech": ["UI/UX", "Wireframe", "Figma"],
+          "highlights": [
+            "[Highlight 1 — Contoh: Menyederhanakan alur utama dari 6 langkah menjadi 3 langkah.]",
+            "[Highlight 2 — Contoh: Panduan gaya visual siap pakai untuk tim pengembang.]"
+          ],
+          "imageUrl": "",
+          "gallery": [],
+          "liveUrl": "https://example.com",
+          "repoUrl": "https://github.com",
+          "theme": "blue"
+        },
+        {
+          "id": "p6",
+          "title": "[Judul Proyek 06]",
+          "category": "Web",
+          "year": "2024",
+          "role": "[Peran — misal: Web Developer]",
+          "shortDesc": "[Situs profil statis berperforma tinggi tanpa ketergantungan backend yang rumit.]",
+          "summary": "[Ringkasan lengkap proyek 06. Ceritakan arsitektur statis, optimasi aset gambar, dan kemudahan pemeliharaan jangka panjang.]",
+          "tech": ["Static Web", "GitHub Pages", "SEO"],
+          "highlights": [
+            "[Highlight 1 — Contoh: Skor performa tinggi di perangkat mobile maupun desktop.]",
+            "[Highlight 2 — Contoh: Pembaruan konten mandiri tanpa server database.]"
+          ],
+          "imageUrl": "",
+          "gallery": [],
+          "liveUrl": "https://example.com",
+          "repoUrl": "https://github.com",
+          "theme": "sage"
+        }
       ],
-      "highlights": [
-        "[Highlight 1 — Contoh: Menyusun 40+ komponen modular yang konsisten.]",
-        "[Highlight 2 — Contoh: Meningkatkan keterbacaan dan kontras aksesibilitas.]"
+      "timeline": [
+        {
+          "type": "pengalaman",
+          "period": "[2025 — Sekarang]",
+          "title": "[Posisi / Peran Terbaru]",
+          "org": "[Nama Perusahaan / Freelance]",
+          "desc": "[1–2 kalimat pencapaian utama, tanggung jawab inti, atau jenis produk yang sedang dikerjakan.]"
+        },
+        {
+          "type": "pengalaman",
+          "period": "[2023 — 2025]",
+          "title": "[Posisi Sebelumnya / Magang]",
+          "org": "[Nama Organisasi / Tim]",
+          "desc": "[1–2 kalimat kontribusi nyata selama bergabung, seperti perbaikan antarmuka atau kolaborasi lintas tim.]"
+        },
+        {
+          "type": "pendidikan",
+          "period": "[2020 — 2024]",
+          "title": "[Jurusan / Program Studi]",
+          "org": "[Nama Universitas / Institusi]",
+          "desc": "[1–2 kalimat fokus studi, organisasi, atau proyek tugas akhir yang relevan dengan karier saat ini.]"
+        },
+        {
+          "type": "pendidikan",
+          "period": "[2017 — 2020]",
+          "title": "[Pendidikan Menengah / Sertifikasi]",
+          "org": "[Nama Sekolah / Lembaga Pelatihan]",
+          "desc": "[1–2 kalimat bidang peminatan, prestasi akademik, atau pelatihan dasar desain & pemrograman.]"
+        }
       ],
-      "imageUrl": "",
-      "gallery": [],
-      "liveUrl": "https://example.com",
-      "repoUrl": "https://github.com",
-      "theme": "sage"
-    },
-    {
-      "id": "p3",
-      "title": "[Judul Proyek 03]",
-      "category": "Web",
-      "year": "2025",
-      "role": "[Peran — misal: Fullstack / Web Builder]",
-      "shortDesc": "[Aplikasi web ringan atau landing page editorial dengan fokus pada performa dan kesederhanaan.]",
-      "summary": "[Ringkasan lengkap proyek 03. Masukkan tantangan teknis yang dihadapi dan solusi sederhana yang berhasil diterapkan.]",
-      "tech": [
-        "React",
-        "TypeScript",
-        "API"
-      ],
-      "highlights": [
-        "[Highlight 1 — Contoh: Integrasi alur kerja data yang ringkas dan mudah dirawat.]",
-        "[Highlight 2 — Contoh: Antarmuka bersih tanpa elemen mengganggu.]"
-      ],
-      "imageUrl": "",
-      "gallery": [],
-      "liveUrl": "https://example.com",
-      "repoUrl": "https://github.com",
-      "theme": "taupe"
-    },
-    {
-      "id": "p4",
-      "title": "[Judul Proyek 04]",
-      "category": "Lainnya",
-      "year": "2024",
-      "role": "[Peran — misal: Creative / Eksperimen]",
-      "shortDesc": "[Karya eksperimental, dokumentasi teknis, atau proyek kolaborasi kreatif pilihan.]",
-      "summary": "[Ringkasan lengkap proyek 04. Jelaskan motivasi eksperimen dan pembelajaran utama yang diperoleh selama pengerjaan.]",
-      "tech": [
-        "Eksperimen",
-        "Dokumentasi",
-        "SVG"
-      ],
-      "highlights": [
-        "[Highlight 1 — Contoh: Eksplorasi gaya ikonografi pixel ringan berbasis SVG.]",
-        "[Highlight 2 — Contoh: Dokumentasi terbuka untuk memudahkan kolaborasi.]"
-      ],
-      "imageUrl": "",
-      "gallery": [],
-      "liveUrl": "https://example.com",
-      "repoUrl": "https://github.com",
-      "theme": "lavender"
-    },
-    {
-      "id": "p5",
-      "title": "[Judul Proyek 05]",
-      "category": "Desain",
-      "year": "2024",
-      "role": "[Peran — misal: Product Designer]",
-      "shortDesc": "[Studi kasus perancangan ulang antarmuka dashboard dan alur pengguna yang lebih ringkas.]",
-      "summary": "[Ringkasan lengkap proyek 05. Jelaskan temuan utama dari evaluasi kegunaan dan peningkatan pada struktur navigasi.]",
-      "tech": [
-        "UI/UX",
-        "Wireframe",
-        "Figma"
-      ],
-      "highlights": [
-        "[Highlight 1 — Contoh: Menyederhanakan alur utama dari 6 langkah menjadi 3 langkah.]",
-        "[Highlight 2 — Contoh: Panduan gaya visual siap pakai untuk tim pengembang.]"
-      ],
-      "imageUrl": "",
-      "gallery": [],
-      "liveUrl": "https://example.com",
-      "repoUrl": "https://github.com",
-      "theme": "blue"
-    },
-    {
-      "id": "p6",
-      "title": "[Judul Proyek 06]",
-      "category": "Web",
-      "year": "2024",
-      "role": "[Peran — misal: Web Developer]",
-      "shortDesc": "[Situs profil statis berperforma tinggi tanpa ketergantungan backend yang rumit.]",
-      "summary": "[Ringkasan lengkap proyek 06. Ceritakan arsitektur statis, optimasi aset gambar, dan kemudahan pemeliharaan jangka panjang.]",
-      "tech": [
-        "Static Web",
-        "GitHub Pages",
-        "SEO"
-      ],
-      "highlights": [
-        "[Highlight 1 — Contoh: Skor performa tinggi di perangkat mobile maupun desktop.]",
-        "[Highlight 2 — Contoh: Pembaruan konten mandiri tanpa server database.]"
-      ],
-      "imageUrl": "",
-      "gallery": [],
-      "liveUrl": "https://example.com",
-      "repoUrl": "https://github.com",
-      "theme": "sage"
-    }
-  ],
-  "timeline": [
-    {
-      "type": "pengalaman",
-      "period": "[2025 — Sekarang]",
-      "title": "[Posisi / Peran Terbaru]",
-      "org": "[Nama Perusahaan / Freelance]",
-      "desc": "[1–2 kalimat pencapaian utama, tanggung jawab inti, atau jenis produk yang sedang dikerjakan.]"
-    },
-    {
-      "type": "pengalaman",
-      "period": "[2023 — 2025]",
-      "title": "[Posisi Sebelumnya / Magang]",
-      "org": "[Nama Organisasi / Tim]",
-      "desc": "[1–2 kalimat kontribusi nyata selama bergabung, seperti perbaikan antarmuka atau kolaborasi lintas tim.]"
-    },
-    {
-      "type": "pendidikan",
-      "period": "[2020 — 2024]",
-      "title": "[Jurusan / Program Studi]",
-      "org": "[Nama Universitas / Institusi]",
-      "desc": "[1–2 kalimat fokus studi, organisasi, atau proyek tugas akhir yang relevan dengan karier saat ini.]"
-    },
-    {
-      "type": "pendidikan",
-      "period": "[2017 — 2020]",
-      "title": "[Pendidikan Menengah / Sertifikasi]",
-      "org": "[Nama Sekolah / Lembaga Pelatihan]",
-      "desc": "[1–2 kalimat bidang peminatan, prestasi akademik, atau pelatihan dasar desain & pemrograman.]"
-    }
-  ],
-  "skills": {
-    "dev": [
-      "HTML & CSS Modern",
-      "JavaScript / TypeScript",
-      "React / Framework Web",
-      "Responsive Layout"
-    ],
-    "design": [
-      "Desain UI Minimalis",
-      "Sistem Desain & Komponen",
-      "Tipografi & Hierarki",
-      "Prototyping Figma"
-    ],
-    "tools": [
-      "Git & GitHub",
-      "VS Code",
-      "Notion / Dokumentasi",
-      "Optimasi Performa"
-    ]
-  }
-};
+      "skills": {
+        "dev": [
+          "HTML & CSS Modern",
+          "JavaScript / TypeScript",
+          "React / Framework Web",
+          "Responsive Layout"
+        ],
+        "design": [
+          "Desain UI Minimalis",
+          "Sistem Desain & Komponen",
+          "Tipografi & Hierarki",
+          "Prototyping Figma"
+        ],
+        "tools": [
+          "Git & GitHub",
+          "VS Code",
+          "Notion / Dokumentasi",
+          "Optimasi Performa"
+        ]
+      }
+    };
 
     const PIXEL_AVATAR_SVG = `
       <svg class="pixel-icon w-full h-full" viewBox="0 0 16 16" fill="none">
@@ -1319,7 +1296,6 @@
         <rect x="7" y="12" width="2" height="2" fill="#8BA0B4"/>
       </svg>`;
 
-    let rawHtmlTemplate = '';
     const SOCIAL_PLATFORMS = {
       github: {
         defaultLabel: 'GitHub',
@@ -1403,6 +1379,17 @@
       },
     };
 
+    let rawHtmlTemplate = '';
+    let portfolioData = cloneData(DEFAULT_DATA);
+    let currentTab = 'form';
+    let isLoadingServer = false;
+    let editorProjPage = 1;
+    let editorProjPerPage = 2;
+    let editorTimePage = 1;
+    let editorTimePerPage = 3;
+    let modalProjectDraft = { imageUrl: '', gallery: [] };
+    let modalMediaUrlMode = 'video';
+
     function getSocialMeta(platform) {
       const key = String(platform || 'other').toLowerCase().trim();
       return SOCIAL_PLATFORMS[key] || SOCIAL_PLATFORMS.other;
@@ -1441,9 +1428,6 @@
       }
       return [];
     }
-
-    let portfolioData = structuredClone(DEFAULT_DATA);
-    let currentTab = 'form';
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1866,7 +1850,6 @@
       }
     });
 
-
     /* ================================
        Helper Kategori Dinamis & Media (Foto + Link Video)
        ================================ */
@@ -2035,10 +2018,10 @@
     }
 
     /* ================================
-       Normalisasi & Parsing Template
+       Normalisasi & Parsing Template Online
        ================================ */
     function normalizeData(parsed) {
-      const base = structuredClone(DEFAULT_DATA);
+      const base = cloneData(DEFAULT_DATA);
       const d = parsed && typeof parsed === 'object' ? { ...base, ...parsed } : base;
       d.cvUrl = String(d.cvUrl || '').trim();
       d.projectsPerPage = parseInt(d.projectsPerPage, 10) || 4;
@@ -2078,27 +2061,146 @@
       if (!match) {
         throw new Error('Blok <script id="portfolio-data" type="application/json"> tidak ditemukan di ' + sourceLabel);
       }
+      const parsedJson = JSON.parse(match[2].trim());
       rawHtmlTemplate = htmlText;
-      portfolioData = normalizeData(JSON.parse(match[2].trim()));
+      portfolioData = normalizeData(parsedJson);
       populateEditorForm();
-      document.getElementById('json-textarea').value = JSON.stringify(portfolioData, null, 2);
+      const jsonTa = document.getElementById('json-textarea');
+      if (jsonTa) jsonTa.value = JSON.stringify(portfolioData, null, 2);
       updateSizeIndicator();
-      setStatus('load-status', 'Berhasil memuat data dari ' + sourceLabel + '.', 'ok');
+      setStatus('load-status', 'Berhasil memuat data terbaru dari ' + sourceLabel + '.', 'ok');
     }
 
-    async function loadFromServer() {
+    function getIndexCandidateUrls() {
+      const pathname = window.location.pathname || '/';
+      const candidates = [];
+      const add = (path) => {
+        try {
+          const resolved = new URL(path, window.location.href);
+          resolved.search = '';
+          resolved.hash = '';
+          const key = resolved.href;
+          if (!candidates.some((c) => c.key === key)) {
+            candidates.push({ key, label: path, url: resolved.href });
+          }
+        } catch (e) {}
+      };
+
+      // Menangani URL /update tanpa trailing slash (misal /repo/update)
+      if (!pathname.endsWith('/') && !/\.html?$/i.test(pathname)) {
+        add('./index.html');
+        add('./');
+      }
+      add('../index.html');
+      add('../');
+      add('/index.html');
+      return candidates;
+    }
+
+    async function fetchIndexFromGitHubFallback() {
+      const ownerEl = document.getElementById('gh-owner');
+      const repoEl = document.getElementById('gh-repo');
+      const branchEl = document.getElementById('gh-branch');
+      const pathEl = document.getElementById('gh-path');
+      const tokenEl = document.getElementById('gh-token');
+
+      const owner = ownerEl ? ownerEl.value.trim() : '';
+      const repo = repoEl ? repoEl.value.trim() : '';
+      const branch = (branchEl ? branchEl.value.trim() : '') || 'main';
+      const path = (pathEl ? pathEl.value.trim().replace(/^\/+/, '') : '') || 'index.html';
+      const token = tokenEl ? tokenEl.value.trim() : '';
+
+      if (!owner || !repo) return null;
+
+      const headers = { Accept: 'application/vnd.github+json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const repoBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+      const res = await fetch(`${repoBase}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
+        headers,
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+
+      const fileObj = await res.json();
+      let htmlText = '';
+      if (typeof fileObj.content === 'string' && fileObj.content.trim()) {
+        htmlText = fromBase64(fileObj.content);
+      } else if (fileObj.sha) {
+        const blobRes = await fetch(`${repoBase}/git/blobs/${encodeURIComponent(fileObj.sha)}`, {
+          headers,
+          cache: 'no-store',
+        });
+        if (!blobRes.ok) return null;
+        const blobJson = await blobRes.json();
+        htmlText = fromBase64(blobJson.content || '');
+      }
+
+      if (htmlText && DATA_TAG_REGEX.test(htmlText)) {
+        return { text: htmlText, label: `GitHub (${owner}/${repo}/${path})` };
+      }
+      return null;
+    }
+
+    async function loadFromServer(isManual = false) {
+      if (isLoadingServer) return;
+      isLoadingServer = true;
+      const reloadBtn = document.getElementById('reload-server-btn');
+      if (reloadBtn) reloadBtn.disabled = true;
+
       try {
-        setStatus('load-status', 'Memuat ../index.html ...', 'info');
-        const res = await fetch('/profil/index.html', { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        parseTemplate(text, '../index.html');
+        setStatus('load-status', 'Memuat index.html terbaru dari server...', 'info');
+        const candidates = getIndexCandidateUrls();
+        const cacheBuster = Date.now();
+        let loaded = false;
+        let lastError = '';
+
+        for (const item of candidates) {
+          try {
+            const sep = item.url.includes('?') ? '&' : '?';
+            const res = await fetch(`${item.url}${sep}_=${cacheBuster}`, { cache: 'no-store' });
+            if (!res.ok) {
+              lastError = `HTTP ${res.status} (${item.label})`;
+              continue;
+            }
+            const text = await res.text();
+            if (!DATA_TAG_REGEX.test(text)) {
+              lastError = `Blok data portfolio tidak ditemukan di ${item.label}`;
+              continue;
+            }
+            parseTemplate(text, item.label);
+            loaded = true;
+            break;
+          } catch (e) {
+            lastError = e && e.message ? e.message : 'Gagal terhubung ke server';
+          }
+        }
+
+        if (!loaded) {
+          const ghFallback = await fetchIndexFromGitHubFallback().catch(() => null);
+          if (ghFallback) {
+            parseTemplate(ghFallback.text, ghFallback.label);
+            loaded = true;
+          }
+        }
+
+        if (!loaded) {
+          throw new Error(lastError || 'File ../index.html tidak dapat dijangkau dari server.');
+        }
+
+        if (isManual) {
+          showToast('Data index.html berhasil dimuat ulang!');
+        }
       } catch (err) {
-        // setStatus(
-        //   'load-status',
-        //   'Tidak bisa memuat otomatis dari ../index.html, ulangi beberapa saat lagi.',
-        //   'err'
-        // );
+        setStatus(
+          'load-status',
+          'Gagal memuat index.html dari server: ' + (err && err.message ? err.message : 'Periksa koneksi atau pastikan file index.html tersedia di root server.'),
+          'err'
+        );
+      } finally {
+        isLoadingServer = false;
+        if (reloadBtn) reloadBtn.disabled = false;
       }
     }
 
@@ -2122,7 +2224,7 @@
       if (isDataImageUrl(val)) {
         badge.textContent = 'Foto diunggah (' + formatKb(estimateDataUrlBytes(val)) + ')';
         urlInput.value = '';
-        urlInput.placeholder = 'Foto lokal aktif — tempel URL baru jika ingin mengganti';
+        urlInput.placeholder = 'Foto tersemat aktif — tempel URL baru jika ingin mengganti';
       } else {
         badge.textContent = 'Sumber: URL Eksternal';
         urlInput.value = val;
@@ -2235,15 +2337,8 @@
     }
 
     /* ================================
-       State Pagination Editor & Modal Tambah Data
+       Pagination Editor & Kategori Dinamis
        ================================ */
-    let editorProjPage = 1;
-    let editorProjPerPage = 2;
-    let editorTimePage = 1;
-    let editorTimePerPage = 3;
-
-    let modalProjectDraft = { imageUrl: '', gallery: [] };
-
     function renderPaginationBar(containerId, opts) {
       const el = document.getElementById(containerId);
       if (!el) return;
@@ -2523,7 +2618,7 @@
                     type="text"
                     data-field="imageUrl"
                     value="${coverIsData ? '' : escapeHtml(p.imageUrl || '')}"
-                    placeholder="${coverIsData ? 'Foto lokal aktif — tempel URL baru untuk mengganti' : 'Atau tempel URL gambar (https://... atau ./images/proyek.jpg)'}"
+                    placeholder="${coverIsData ? 'Foto tersemat aktif — tempel URL baru untuk mengganti' : 'Atau tempel URL gambar (https://... atau ./images/proyek.jpg)'}"
                     class="pixel-input text-xs py-1.5"
                     onchange="handleProjectCoverUrlChange(${i}, this.value)"
                   />
@@ -2688,7 +2783,7 @@
         if (hint) hint.textContent = 'Mendukung link YouTube, Shorts, Vimeo, Google Drive, Loom, Streamable, atau file .mp4/.webm.';
       } else {
         input.placeholder = 'Tempel URL gambar (https://... atau ./images/foto.jpg)';
-        if (hint) hint.textContent = 'Masukkan tautan langsung gambar (PNG, JPG, WebP, GIF) atau path lokal relatif.';
+        if (hint) hint.textContent = 'Masukkan tautan langsung gambar (PNG, JPG, WebP, GIF) atau path relatif server.';
       }
       box.classList.remove('hidden');
       setTimeout(() => input.focus(), 20);
@@ -2814,7 +2909,7 @@
     }
 
     /* ================================
-       Manajer Sosial Media Kontak / Mari Terhubung (Icon-Only + Suggestion)
+       Manajer Sosial Media Kontak / Mari Terhubung
        ================================ */
     function buildPlatformOptionsHtml(selectedKey) {
       return Object.entries(SOCIAL_PLATFORMS)
@@ -2947,7 +3042,6 @@
 
       form.reset();
       sel.innerHTML = buildPlatformOptionsHtml('github');
-      // Pilih platform yang belum dipakai jika tersedia
       const used = new Set(normalizeSocialsList(portfolioData.socials).map((s) => s.platform));
       const firstUnused = Object.keys(SOCIAL_PLATFORMS).find((k) => !used.has(k)) || 'other';
       sel.value = firstUnused;
@@ -3098,7 +3192,7 @@
       if (clearBtn) clearBtn.classList.toggle('hidden', !hasCover);
       if (urlInput && coverIsData) {
         urlInput.value = '';
-        urlInput.placeholder = 'Foto lokal aktif — tempel URL baru untuk mengganti';
+        urlInput.placeholder = 'Foto tersemat aktif — tempel URL baru untuk mengganti';
       } else if (urlInput) {
         urlInput.placeholder = 'Atau tempel URL gambar (https://... atau ./images/proyek.jpg)';
       }
@@ -3159,8 +3253,6 @@
       renderModalProjectMedia();
     }
 
-    let modalMediaUrlMode = 'video';
-
     function toggleModalMediaUrlBox(mode) {
       const box = document.getElementById('mp-media-url-box');
       const input = document.getElementById('mp-media-url-input');
@@ -3180,7 +3272,7 @@
         if (hint) hint.textContent = 'Mendukung link YouTube, Shorts, Vimeo, Google Drive, Loom, Streamable, atau file .mp4/.webm.';
       } else {
         input.placeholder = 'Tempel URL gambar (https://... atau ./images/foto.jpg)';
-        if (hint) hint.textContent = 'Masukkan tautan langsung gambar (PNG, JPG, WebP, GIF) atau path lokal relatif.';
+        if (hint) hint.textContent = 'Masukkan tautan langsung gambar (PNG, JPG, WebP, GIF) atau path relatif server.';
       }
       box.classList.remove('hidden');
       setTimeout(() => input.focus(), 20);
@@ -3575,25 +3667,20 @@
         showToast('JSON berhasil disalin!');
       };
 
-      // 1. Coba Clipboard API modern terlebih dahulu (aman untuk HTTPS/localhost)
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
         try {
           await navigator.clipboard.writeText(text);
           notifySuccess();
           return;
-        } catch (err) {
-          // Lanjut otomatis ke fallback textarea jika izin clipboard ditolak/dibatasi
-        }
+        } catch (err) {}
       }
 
-      // 2. Fallback lintas browser (file://, HTTP, iframe, mobile Safari/Android)
       const ok = copyTextViaTextareaFallback(text, sourceTa);
       if (ok) {
         notifySuccess();
         return;
       }
 
-      // 3. Jika browser tetap memblokir salin otomatis, seleksi seluruh teks agar siap Ctrl+C / Cmd+C
       if (sourceTa) {
         try {
           sourceTa.focus();
@@ -3610,7 +3697,7 @@
     }
 
     function resetPlaceholderData() {
-      portfolioData = structuredClone(DEFAULT_DATA);
+      portfolioData = cloneData(DEFAULT_DATA);
       populateEditorForm();
       document.getElementById('json-textarea').value = JSON.stringify(portfolioData, null, 2);
       updateSizeIndicator();
@@ -3624,9 +3711,7 @@
       if (!DATA_TAG_REGEX.test(baseHtml)) {
         throw new Error('Template index.html tidak memiliki blok <script id="portfolio-data" type="application/json">.');
       }
-      // Escape "<" agar string JSON tidak bisa menutup tag script secara tidak sengaja
       const safeJson = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
-      // Callback function menjaga karakter "$" tidak dianggap replacement pattern
       let result = baseHtml.replace(
         DATA_TAG_REGEX,
         (_, openTag, _old, closeTag) => `${openTag}\n${safeJson}\n  ${closeTag}`
@@ -3650,7 +3735,7 @@
 
     function previewUpdatedHtml() {
       try {
-        if (!rawHtmlTemplate) throw new Error('Muat file index.html terlebih dahulu.');
+        if (!rawHtmlTemplate) throw new Error('Data index.html dari server belum termuat. Klik "Muat Ulang Server" terlebih dahulu.');
         const updated = buildUpdatedHtml(rawHtmlTemplate, collectActiveData());
         const blob = new Blob([updated], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -3659,7 +3744,8 @@
       } catch (err) {
         setStatus('load-status', err.message, 'err');
       }
-    
+    }
+
     /* ================================
        Push Langsung ke GitHub API
        ================================ */
@@ -3691,7 +3777,7 @@
         const data = collectActiveData();
         setStatus('publish-status', 'Mengambil file index.html terbaru dari GitHub...', 'info');
 
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
           headers,
           cache: 'no-store',
         });
@@ -3707,7 +3793,6 @@
         if (typeof currentFile.content === 'string' && currentFile.content.trim()) {
           remoteHtml = fromBase64(currentFile.content);
         } else if (currentFile.sha) {
-          // Fallback untuk file > 1 MB melalui Git Blobs API
           const blobRes = await fetch(`${repoBase}/git/blobs/${encodeURIComponent(currentFile.sha)}`, {
             headers,
             cache: 'no-store',
@@ -3782,7 +3867,7 @@
       populateEditorForm();
       document.getElementById('json-textarea').value = JSON.stringify(portfolioData, null, 2);
       updateSizeIndicator();
-      loadFromServer();
+      loadFromServer(false);
     })();
   </script>
 </body>
